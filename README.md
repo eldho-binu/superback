@@ -127,7 +127,7 @@ pytest -v tests/test_supermarket.py
 
 ## Deploying Backend & Frontend Separately on Vercel
 
-This repository is structured as a monorepo with independent Vercel configurations (`backend/vercel.json` + `backend/api/index.py` and `frontend/vercel.json`).
+This repository is structured as a monorepo with independent Vercel configurations (`backend/index.py` for Vercel's native Flask runtime and `frontend/vercel.json` for static hosting).
 
 ### Step 1: Deploy Backend on Vercel
 1. In Vercel, click **Add New -> Project** and import your GitHub repository (`eldho-binu/superback`).

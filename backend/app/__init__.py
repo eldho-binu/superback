@@ -26,7 +26,7 @@ def create_app(test_config=None, seed_on_start=True, mongo_db=None):
     if cors_raw == "*":
         CORS(
             app,
-            resources={r"/api/*": {"origins": "*"}},
+            resources={r"/*": {"origins": "*"}},
             allow_headers=["Content-Type", "Authorization"],
             methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
         )
@@ -34,7 +34,7 @@ def create_app(test_config=None, seed_on_start=True, mongo_db=None):
         origins_list = [o.strip().rstrip("/") for o in cors_raw.split(",") if o.strip()]
         CORS(
             app,
-            resources={r"/api/*": {"origins": origins_list}},
+            resources={r"/*": {"origins": origins_list}},
             supports_credentials=True,
             allow_headers=["Content-Type", "Authorization"],
             methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
