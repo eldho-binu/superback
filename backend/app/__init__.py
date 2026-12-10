@@ -22,7 +22,7 @@ def create_app(test_config=None, seed_on_start=True, mongo_db=None):
     if test_config:
         app.config.update(test_config)
 
-    cors_raw = str(app.config.get("CORS_ORIGINS", "*")).strip()
+    cors_raw = str(app.config.get("CORS_ORIGINS", "*")).strip() or "*"
     if cors_raw == "*":
         CORS(
             app,
@@ -39,6 +39,23 @@ def create_app(test_config=None, seed_on_start=True, mongo_db=None):
             allow_headers=["Content-Type", "Authorization"],
             methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
         )
+
+    @app.after_request
+    def _ensure_cors_headers(response):
+        origin = (request.headers.get("Origin") or "").rstrip("/")
+        if cors_raw == "*":
+            response.headers.setdefault("Access-Control-Allow-Origin", "*")
+            response.headers.setdefault("Access-Control-Allow-Headers", "Content-Type, Authorization")
+            response.headers.setdefault("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
+        elif origin:
+            allowed = [o.strip().rstrip("/") for o in cors_raw.split(",") if o.strip()]
+            if origin in allowed:
+                response.headers["Access-Control-Allow-Origin"] = origin
+                response.headers["Access-Control-Allow-Credentials"] = "true"
+                response.headers["Access-Control-Allow-Headers"] = "Content-Type, Authorization"
+                response.headers["Access-Control-Allow-Methods"] = "GET, POST, PUT, DELETE, OPTIONS"
+                response.headers["Vary"] = "Origin"
+        return response
 
     init_db(app, mongo_db=mongo_db)
     register_blueprints(app)
