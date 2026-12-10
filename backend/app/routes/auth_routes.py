@@ -1,5 +1,12 @@
 from flask import Blueprint, g, jsonify, request, session
-from app.auth import get_current_user, hash_password, login_required, serialize_user, verify_password
+from app.auth import (
+    create_auth_token,
+    get_current_user,
+    hash_password,
+    login_required,
+    serialize_user,
+    verify_password,
+)
 from app.db import get_db
 from app.utils.dates import now_local
 
@@ -40,9 +47,12 @@ def login():
     session.permanent = True
     session["user_id"] = user["id"]
 
+    token = create_auth_token(user["id"])
+
     return jsonify(
         {
             "authenticated": True,
+            "token": token,
             "user": serialize_user(user),
             "message": f"Welcome, {user['full_name']}!",
         }

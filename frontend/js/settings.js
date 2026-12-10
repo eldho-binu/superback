@@ -9,6 +9,7 @@ App.pages.settings = {
       await this.saveSettings();
     };
     document.getElementById("btn-add-staff").onclick = () => this.openAddStaffModal();
+    document.getElementById("btn-download-backup").onclick = () => this.downloadBackup();
     document.getElementById("btn-restore-db").onclick = () => this.restoreDatabase();
   },
 
@@ -211,6 +212,14 @@ App.pages.settings = {
       const res = await API.post(`/api/users/${userId}/reset-password`, { new_password });
       App.toast(res.message);
       App.closeModal();
+    } catch (err) {
+      App.toast(err.message, "error");
+    }
+  },
+
+  async downloadBackup() {
+    try {
+      await API.download("/api/backup", "supermarket_mongo_backup.json");
     } catch (err) {
       App.toast(err.message, "error");
     }

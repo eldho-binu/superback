@@ -1,8 +1,11 @@
 from functools import wraps
 import bcrypt
-from flask import g, jsonify, session
+from flask import current_app, g, jsonify, request, session
+from itsdangerous import BadSignature, SignatureExpired, URLSafeTimedSerializer
 from app.db import clean_doc, get_db
 from app.utils.dates import format_dt
+
+TOKEN_MAX_AGE_SECONDS = 12 * 3600
 
 ROLE_PAGES = {
     "Owner": [
@@ -51,6 +54,24 @@ def verify_password(plain_password: str, password_hash: str) -> bool:
         return False
 
 
+def create_auth_token(user_id: int) -> str:
+    """Generate a signed, expiring bearer token for cross-origin frontend deployments."""
+    s = URLSafeTimedSerializer(current_app.config["SECRET_KEY"], salt="supermarket-auth")
+    return s.dumps({"uid": int(user_id)})
+
+
+def verify_auth_token(token: str) -> int | None:
+    """Verify a bearer token and return user_id if valid and unexpired."""
+    if not token:
+        return None
+    s = URLSafeTimedSerializer(current_app.config["SECRET_KEY"], salt="supermarket-auth")
+    try:
+        data = s.loads(token, max_age=TOKEN_MAX_AGE_SECONDS)
+        return int(data.get("uid"))
+    except (SignatureExpired, BadSignature, TypeError, ValueError):
+        return None
+
+
 def serialize_user(user_doc: dict) -> dict:
     """Return a safe public representation of a user without password_hash."""
     role = user_doc.get("role", "Cashier")
@@ -67,17 +88,26 @@ def serialize_user(user_doc: dict) -> dict:
 
 
 def get_current_user():
-    """Load the currently authenticated user from Flask session."""
-    user_id = session.get("user_id")
+    """Load the currently authenticated user from Bearer token or Flask session cookie."""
+    user_id = None
+    auth_header = request.headers.get("Authorization", "")
+    if auth_header.startswith("Bearer "):
+        token = auth_header[7:].strip()
+        user_id = verify_auth_token(token)
+
+    if not user_id:
+        user_id = session.get("user_id")
+
     if not user_id:
         return None
+
     db = get_db()
     user = db.users.find_one({"id": int(user_id), "is_active": True})
     return clean_doc(user)
 
 
 def login_required(fn):
-    """Require an active authenticated user session."""
+    """Require an active authenticated user session or valid Bearer token."""
     @wraps(fn)
     def wrapper(*args, **kwargs):
         user = get_current_user()

@@ -9,13 +9,35 @@ from app.routes import register_blueprints
 def create_app(test_config=None, seed_on_start=True, mongo_db=None):
     project_root = Path(__file__).resolve().parent.parent.parent
     frontend_dir = project_root / "frontend"
+    has_frontend = (frontend_dir / "index.html").exists()
 
-    app = Flask(__name__, static_folder=str(frontend_dir), static_url_path="")
+    if has_frontend:
+        app = Flask(__name__, static_folder=str(frontend_dir), static_url_path="")
+    else:
+        app = Flask(__name__)
+
     app.config.from_object(Config)
     if test_config:
         app.config.update(test_config)
 
-    CORS(app, supports_credentials=True)
+    cors_raw = str(app.config.get("CORS_ORIGINS", "*")).strip()
+    if cors_raw == "*":
+        CORS(
+            app,
+            resources={r"/api/*": {"origins": "*"}},
+            allow_headers=["Content-Type", "Authorization"],
+            methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+        )
+    else:
+        origins_list = [o.strip().rstrip("/") for o in cors_raw.split(",") if o.strip()]
+        CORS(
+            app,
+            resources={r"/api/*": {"origins": origins_list}},
+            supports_credentials=True,
+            allow_headers=["Content-Type", "Authorization"],
+            methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+        )
+
     init_db(app, mongo_db=mongo_db)
     register_blueprints(app)
 
@@ -31,7 +53,16 @@ def create_app(test_config=None, seed_on_start=True, mongo_db=None):
 
     @app.get("/")
     def serve_index():
-        return send_from_directory(str(frontend_dir), "index.html")
+        if has_frontend:
+            return send_from_directory(str(frontend_dir), "index.html")
+        return jsonify(
+            {
+                "status": "ok",
+                "database": "mongodb",
+                "service": "Supermarket Billing & Inventory Backend API",
+                "health": "/api/health",
+            }
+        )
 
     @app.errorhandler(404)
     def handle_404(err):

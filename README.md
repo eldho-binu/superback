@@ -122,3 +122,31 @@ pytest -v tests/test_supermarket.py
 
 - **Backup**: Log in as `Owner` and go to **Settings -> Download MongoDB Backup (.json)**.
 - **Restore**: Go to **Settings -> Restore from Backup File (.json)** and select a saved `.json` backup file.
+
+---
+
+## Deploying Backend & Frontend Separately on Vercel
+
+This repository is structured as a monorepo with independent Vercel configurations (`backend/vercel.json` + `backend/api/index.py` and `frontend/vercel.json`).
+
+### Step 1: Deploy Backend on Vercel
+1. In Vercel, click **Add New -> Project** and import your GitHub repository (`eldho-binu/superback`).
+2. Set **Root Directory** to `backend`.
+3. Add the following **Environment Variables** in Vercel:
+   - `MONGO_URI` — your MongoDB Atlas connection string (e.g. `mongodb+srv://user:pass@cluster.mongodb.net/?retryWrites=true&w=majority`)
+   - `MONGO_DB_NAME` — `supermarket_db`
+   - `SECRET_KEY` — a long random secret string
+   - `CORS_ORIGINS` — `*` (or your frontend Vercel URL, e.g. `https://your-frontend.vercel.app`)
+4. Deploy and copy your backend URL (e.g. `https://superback-api.vercel.app`).
+
+### Step 2: Point Frontend to Backend & Deploy Frontend on Vercel
+1. Open `frontend/js/config.js` and set `API_BASE_URL` to your deployed backend URL (without a trailing slash):
+   ```js
+   window.APP_CONFIG = {
+     API_BASE_URL: "https://superback-api.vercel.app",
+   };
+   ```
+2. Commit and push the update to GitHub.
+3. In Vercel, click **Add New -> Project**, import the same GitHub repository, and set **Root Directory** to `frontend`.
+4. Leave **Framework Preset** as `Other` (static site) and click **Deploy**.
+5. *(Optional)* Once deployed, update `CORS_ORIGINS` on your Backend Vercel project to your exact Frontend URL for stricter origin locking.

@@ -101,6 +101,14 @@ def test_auth_login_logout_roles_and_password_change(flask_app):
     c.post("/api/auth/logout", json={})
     assert login_as(c, "kiran", "secret123").status_code == 403
 
+    # Bearer token works without cookies (for separate Vercel frontend/backend hosting)
+    token_login = login_as(c, "owner", "owner123").get_json()
+    token = token_login["token"]
+    c2 = flask_app.test_client()
+    assert c2.get("/api/dashboard").status_code == 401
+    assert c2.get("/api/dashboard", headers={"Authorization": f"Bearer {token}"}).status_code == 200
+    assert c2.get("/api/dashboard", headers={"Authorization": "Bearer invalid.token"}).status_code == 401
+
 
 def test_00_seed_sample_data_counts(owner_client):
     products = owner_client.get("/api/products").get_json()["products"]

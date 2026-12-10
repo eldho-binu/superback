@@ -40,8 +40,12 @@ App.pages.reports = {
     return params.toString();
   },
 
-  exportCsv() {
-    window.location.href = `/api/reports/sales/export?${this.buildQueryString()}`;
+  async exportCsv() {
+    try {
+      await API.download(`/api/reports/sales/export?${this.buildQueryString()}`, "sales_report.csv");
+    } catch (err) {
+      App.toast(err.message, "error");
+    }
   },
 
   async loadReport() {

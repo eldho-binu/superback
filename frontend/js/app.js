@@ -77,6 +77,7 @@ const App = {
   },
 
   handleUnauthorized() {
+    API.setToken("");
     this.activeUser = null;
     this.closeModal();
     this.showLoginScreen();
@@ -112,6 +113,7 @@ const App = {
           username: document.getElementById("login-username").value.trim(),
           password: pwInput.value,
         });
+        if (res.token) API.setToken(res.token);
         this.activeUser = res.user;
         pwInput.value = "";
         this.toast(res.message || "Welcome!");
@@ -202,6 +204,7 @@ const App = {
     } catch {
       // Ignore network errors on logout
     }
+    API.setToken("");
     this.activeUser = null;
     window.location.hash = "";
     this.showLoginScreen();
