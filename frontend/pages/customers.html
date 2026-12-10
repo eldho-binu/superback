@@ -1,0 +1,40 @@
+<div class="card">
+  <div class="card-header">
+    <div>
+      <div class="card-title">Customer Directory</div>
+      <div class="card-subtitle">Manage registered customers, purchase history, and credit balances</div>
+    </div>
+    <button id="btn-add-customer" class="btn btn-primary">+ Add Customer</button>
+  </div>
+
+  <div class="toolbar">
+    <div class="form-group" style="flex:2; min-width:250px;">
+      <label class="form-label" for="cust-search">Search Customers</label>
+      <input id="cust-search" class="form-control" type="text" placeholder="Search by customer name, phone number, or ID..." />
+    </div>
+    <div class="form-group" style="min-width:190px;">
+      <label class="form-label" for="cust-credit-filter">Balance Filter</label>
+      <select id="cust-credit-filter" class="form-select">
+        <option value="false">All Customers</option>
+        <option value="true">With Outstanding Credit</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Customer ID</th>
+          <th>Name</th>
+          <th>Phone</th>
+          <th>Address</th>
+          <th class="text-right">Total Purchases</th>
+          <th class="text-right">Credit Balance</th>
+          <th class="text-right">Actions</th>
+        </tr>
+      </thead>
+      <tbody id="customers-table-body"></tbody>
+    </table>
+  </div>
+</div>

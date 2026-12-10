@@ -1,0 +1,32 @@
+<div class="card">
+  <div class="card-header">
+    <div>
+      <div class="card-title">Order &amp; Payment History</div>
+      <div class="card-subtitle">Complete permanent audit trail of sales, purchases, and payments</div>
+    </div>
+  </div>
+
+  <div class="tabs" id="history-tabs">
+    <button class="tab-btn active" data-tab="sales">Sales History</button>
+    <button class="tab-btn" data-tab="purchases">Purchase History</button>
+    <button class="tab-btn" data-tab="payments">Payment History</button>
+  </div>
+
+  <div class="toolbar">
+    <div class="form-group" style="flex:2; min-width:230px;">
+      <label class="form-label" for="hist-search">Search</label>
+      <input id="hist-search" class="form-control" type="text" placeholder="Search invoice, PO, transaction ID, customer, or supplier..." />
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="hist-start">From Date</label>
+      <input id="hist-start" class="form-control" type="date" />
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="hist-end">To Date</label>
+      <input id="hist-end" class="form-control" type="date" />
+    </div>
+    <button id="hist-clear-btn" class="btn btn-secondary">Clear Filters</button>
+  </div>
+
+  <div id="hist-table-container" class="table-wrap"></div>
+</div>

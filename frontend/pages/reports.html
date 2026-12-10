@@ -1,0 +1,120 @@
+<div class="stack">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">Sales Reports</div>
+        <div id="rep-date-range-label" class="card-subtitle">Calculated directly from recorded transactions</div>
+      </div>
+      <div class="btn-group">
+        <button id="rep-export-btn" class="btn btn-outline">Export CSV</button>
+        <button id="rep-print-btn" class="btn btn-secondary">Print Report</button>
+      </div>
+    </div>
+
+    <div class="tabs" id="rep-period-tabs">
+      <button class="tab-btn active" data-period="today">Today</button>
+      <button class="tab-btn" data-period="yesterday">Yesterday</button>
+      <button class="tab-btn" data-period="week">Last 7 Days</button>
+      <button class="tab-btn" data-period="month">This Month</button>
+      <button class="tab-btn" data-period="custom">Custom Range</button>
+    </div>
+
+    <div id="rep-custom-range" class="toolbar" style="display:none;">
+      <div class="form-group">
+        <label class="form-label" for="rep-start-date">Start Date</label>
+        <input id="rep-start-date" class="form-control" type="date" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="rep-end-date">End Date</label>
+        <input id="rep-end-date" class="form-control" type="date" />
+      </div>
+      <button id="rep-apply-custom-btn" class="btn btn-primary">View Reports</button>
+    </div>
+  </div>
+
+  <div class="stats-grid" style="margin-bottom:0;">
+    <div class="stat-card stat-teal">
+      <div class="stat-label">Total Sales Amount</div>
+      <div id="rep-total-sales" class="stat-value">₹0.00</div>
+    </div>
+    <div class="stat-card stat-blue">
+      <div class="stat-label">Total Number of Bills</div>
+      <div id="rep-total-bills" class="stat-value">0</div>
+    </div>
+    <div class="stat-card stat-green">
+      <div class="stat-label">Cash Collections</div>
+      <div id="rep-cash" class="stat-value">₹0.00</div>
+    </div>
+    <div class="stat-card stat-blue">
+      <div class="stat-label">Debit Card Collections</div>
+      <div id="rep-card" class="stat-value">₹0.00</div>
+    </div>
+    <div class="stat-card stat-orange">
+      <div class="stat-label">Credit Sales (Pending)</div>
+      <div id="rep-credit-sales" class="stat-value">₹0.00</div>
+    </div>
+    <div class="stat-card stat-red">
+      <div class="stat-label">Total Customer Credit</div>
+      <div id="rep-outstanding-credit" class="stat-value">₹0.00</div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Sales Trend</div>
+      </div>
+      <div class="chart-box">
+        <canvas id="rep-sales-chart"></canvas>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Collections &amp; Credit Breakdown</div>
+      </div>
+      <div class="chart-box">
+        <canvas id="rep-payment-chart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Best-Selling Products</div>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th class="text-right">Qty Sold</th>
+              <th class="text-right">Total Sales</th>
+            </tr>
+          </thead>
+          <tbody id="rep-best-selling-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Bills in Selected Period</div>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Invoice</th>
+              <th>Customer</th>
+              <th class="text-right">Total</th>
+              <th>Status</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="rep-bills-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

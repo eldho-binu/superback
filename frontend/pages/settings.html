@@ -1,0 +1,103 @@
+<div class="stack">
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Supermarket Profile &amp; Invoice Settings</div>
+          <div class="card-subtitle">Printed on customer receipts and invoices</div>
+        </div>
+      </div>
+
+      <form id="settings-form" class="stack" style="gap:14px;">
+        <div class="form-group">
+          <label class="form-label" for="set-store-name">Supermarket Name</label>
+          <input id="set-store-name" class="form-control" type="text" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="set-store-phone">Contact Phone</label>
+          <input id="set-store-phone" class="form-control" type="text" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="set-store-address">Store Address</label>
+          <textarea id="set-store-address" class="form-control"></textarea>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label" for="set-store-gst">GST Number (Optional)</label>
+            <input id="set-store-gst" class="form-control" type="text" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="set-currency">Currency Symbol</label>
+            <input id="set-currency" class="form-control" type="text" maxlength="5" />
+          </div>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label" for="set-tax-enabled">Tax on Bills</label>
+            <select id="set-tax-enabled" class="form-select">
+              <option value="false">Disabled (Default)</option>
+              <option value="true">Enabled</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="set-tax-percent">Default Tax (%)</label>
+            <input id="set-tax-percent" class="form-control" type="number" min="0" max="100" step="0.01" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="set-receipt-footer">Receipt Footer Message</label>
+          <input id="set-receipt-footer" class="form-control" type="text" />
+        </div>
+        <div>
+          <button type="submit" class="btn btn-primary btn-lg">Save Store Settings</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="stack">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Staff Login Accounts &amp; Roles</div>
+            <div class="card-subtitle">Manage Owner, Cashier, and Staff login accounts</div>
+          </div>
+          <button id="btn-add-staff" class="btn btn-primary btn-sm">+ Add Staff Account</button>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Username</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th class="text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="staff-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">MongoDB Backup &amp; Restore</div>
+            <div class="card-subtitle">Download or restore a full JSON backup of your MongoDB store data</div>
+          </div>
+        </div>
+        <div class="stack" style="gap:14px;">
+          <a href="/api/backup" class="btn btn-primary" style="width:fit-content;">Download MongoDB Backup (.json)</a>
+          <div style="border-top:1px solid var(--border-color); padding-top:14px;">
+            <label class="form-label" for="restore-file-input">Restore from Backup File (.json)</label>
+            <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:6px;">
+              <input id="restore-file-input" class="form-control" style="flex:1;" type="file" accept=".json" />
+              <button id="btn-restore-db" type="button" class="btn btn-danger">Restore Backup</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

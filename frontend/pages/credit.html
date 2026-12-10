@@ -1,0 +1,91 @@
+<div class="stack">
+  <div class="stats-grid" style="margin-bottom:0;">
+    <div class="stat-card stat-red">
+      <div class="stat-label">Total Outstanding Credit</div>
+      <div id="credit-total-amount" class="stat-value">₹0.00</div>
+      <div class="stat-note">Total receivable from customers</div>
+    </div>
+    <div class="stat-card stat-orange">
+      <div class="stat-label">Customers with Credit</div>
+      <div id="credit-customer-count" class="stat-value">0</div>
+      <div class="stat-note">Accounts with pending balance</div>
+    </div>
+    <div class="stat-card stat-teal" style="justify-content:center;">
+      <div class="stat-label">Quick Collection</div>
+      <button id="credit-receive-btn" class="btn btn-primary btn-lg" style="margin-top:6px;">Receive Payment</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">Customers with Outstanding Balances</div>
+        <div class="card-subtitle">Accept full or partial credit payments</div>
+      </div>
+      <input id="credit-search" class="form-control" style="max-width:300px;" type="text" placeholder="Search customer name or phone..." />
+    </div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Customer ID</th>
+            <th>Customer Name</th>
+            <th>Phone</th>
+            <th class="text-right">Total Purchases</th>
+            <th class="text-right">Outstanding Credit</th>
+            <th class="text-right">Action</th>
+          </tr>
+        </thead>
+        <tbody id="credit-customers-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Recent Credit Payments Received</div>
+          <div class="card-subtitle">Latest collections towards customer credit</div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Transaction ID</th>
+              <th>Customer</th>
+              <th>Date</th>
+              <th>Method</th>
+              <th class="text-right">Amount</th>
+            </tr>
+          </thead>
+          <tbody id="credit-payments-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Unpaid / Partial Credit Invoices</div>
+          <div class="card-subtitle">Bills with pending balance</div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Invoice</th>
+              <th>Customer</th>
+              <th class="text-right">Total</th>
+              <th class="text-right">Balance Due</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="credit-open-sales-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

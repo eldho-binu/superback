@@ -1,0 +1,53 @@
+<div class="card">
+  <div class="card-header">
+    <div>
+      <div class="card-title">Product Catalog</div>
+      <div class="card-subtitle">Manage supermarket products, prices, units, and stock alerts</div>
+    </div>
+    <div class="btn-group">
+      <button id="btn-add-category" class="btn btn-outline">+ Add Category</button>
+      <button id="btn-add-product" class="btn btn-primary">+ Add Product</button>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <div class="form-group" style="flex:2; min-width:240px;">
+      <label class="form-label" for="prod-search">Search Product</label>
+      <input id="prod-search" class="form-control" type="text" placeholder="Search by product name, Product ID (PRD-001), or barcode..." />
+    </div>
+    <div class="form-group" style="flex:1; min-width:190px;">
+      <label class="form-label" for="prod-cat-filter">Category</label>
+      <select id="prod-cat-filter" class="form-select">
+        <option value="">All Categories</option>
+      </select>
+    </div>
+    <div class="form-group" style="flex:1; min-width:170px;">
+      <label class="form-label" for="prod-stock-filter">Stock Status</label>
+      <select id="prod-stock-filter" class="form-select">
+        <option value="">All Statuses</option>
+        <option value="in_stock">In Stock</option>
+        <option value="low_stock">Low Stock</option>
+        <option value="out_of_stock">Out of Stock</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Product ID</th>
+          <th>Product Name</th>
+          <th>Category</th>
+          <th class="text-right">Purchase Price</th>
+          <th class="text-right">Selling Price</th>
+          <th class="text-right">Available</th>
+          <th>Status</th>
+          <th>Supplier</th>
+          <th class="text-right">Actions</th>
+        </tr>
+      </thead>
+      <tbody id="products-table-body"></tbody>
+    </table>
+  </div>
+</div>

@@ -1,0 +1,118 @@
+<div class="grid-billing">
+  <!-- Left: Product Search + Billing Cart -->
+  <div class="stack">
+    <div class="card">
+      <div class="card-header" style="margin-bottom:12px;">
+        <div>
+          <div class="card-title">1. Find &amp; Add Products</div>
+          <div class="card-subtitle">Search by product name, Product ID, or scan barcode</div>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <input id="bill-product-search" class="form-control" style="flex:1; min-width:220px;" type="text" placeholder="Type product name, PRD-001, or barcode and press Enter..." autocomplete="off" />
+        <button id="bill-clear-search-btn" class="btn btn-secondary">Clear</button>
+      </div>
+
+      <div id="bill-search-results" class="search-results-box"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">2. Billing Cart (<span id="bill-item-count">0</span> items)</div>
+          <div class="card-subtitle">Adjust quantities before creating the bill</div>
+        </div>
+        <button id="bill-clear-cart-btn" class="btn btn-outline btn-sm">Clear Cart</button>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th class="text-right">Price</th>
+              <th style="width:170px;">Quantity</th>
+              <th class="text-right">Total</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="bill-cart-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right: Customer, Totals & Payment -->
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">3. Customer &amp; Payment</div>
+        <div class="card-subtitle">Select customer, payment mode, and confirm bill</div>
+      </div>
+    </div>
+
+    <div class="stack" style="gap:16px;">
+      <div class="form-group">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <label class="form-label" for="bill-customer-select">Customer</label>
+          <button id="bill-quick-customer-btn" class="btn btn-outline btn-sm" type="button">+ New Customer</button>
+        </div>
+        <select id="bill-customer-select" class="form-select">
+          <option value="">Walk-in Customer</option>
+        </select>
+        <div id="bill-customer-credit-info" class="help-text"></div>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label" for="bill-discount">Discount (₹)</label>
+          <input id="bill-discount" class="form-control" type="number" min="0" step="0.01" value="0" />
+        </div>
+        <div class="form-group" id="bill-tax-group">
+          <label class="form-label" for="bill-tax-percent">Tax (%)</label>
+          <input id="bill-tax-percent" class="form-control" type="number" min="0" max="100" step="0.01" value="0" />
+        </div>
+      </div>
+
+      <div style="background:var(--bg-subtle); border:1px solid var(--border-color); border-radius:var(--radius-md); padding:14px 16px;">
+        <div class="summary-row"><span>Subtotal</span><span id="bill-subtotal">₹0.00</span></div>
+        <div class="summary-row"><span>Discount</span><span id="bill-discount-display">₹0.00</span></div>
+        <div class="summary-row" id="bill-tax-row"><span>Tax</span><span id="bill-tax-display">₹0.00</span></div>
+        <div class="summary-row summary-total"><span>Final Payable</span><span id="bill-total">₹0.00</span></div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Payment Method</label>
+        <div class="payment-mode-grid" id="bill-payment-modes">
+          <button type="button" class="payment-mode-btn active" data-mode="cash">Cash Payment</button>
+          <button type="button" class="payment-mode-btn" data-mode="debit_card">Debit Card</button>
+          <button type="button" class="payment-mode-btn" data-mode="credit">Credit Sale</button>
+          <button type="button" class="payment-mode-btn" data-mode="split">Split (Cash + Card)</button>
+        </div>
+      </div>
+
+      <!-- Dynamic Payment Fields -->
+      <div id="bill-payment-fields" class="stack" style="gap:12px;"></div>
+
+      <div class="form-group">
+        <label class="form-label" for="bill-notes">Notes (Optional)</label>
+        <input id="bill-notes" class="form-control" type="text" placeholder="Optional bill remark..." />
+      </div>
+
+      <div style="background:#FAFAFB; border:1px solid var(--border-color); border-radius:var(--radius-md); padding:12px 14px;">
+        <div class="summary-row"><span>Amount Paid Now</span><span id="bill-paid-display" class="fw-bold">₹0.00</span></div>
+        <div class="summary-row" id="bill-change-row" style="display:none; color:var(--success-text); font-weight:700;">
+          <span>Change to Return</span><span id="bill-change-display">₹0.00</span>
+        </div>
+        <div class="summary-row" id="bill-balance-row" style="display:none; color:var(--error-text); font-weight:700;">
+          <span>Remaining Balance (Credit)</span><span id="bill-balance-display">₹0.00</span>
+        </div>
+      </div>
+
+      <button id="bill-submit-btn" class="btn btn-primary btn-lg" style="width:100%;" type="button">
+        Create Bill &amp; Generate Invoice
+      </button>
+    </div>
+  </div>
+</div>

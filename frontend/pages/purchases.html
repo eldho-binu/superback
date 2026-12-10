@@ -1,0 +1,83 @@
+<div class="stack">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">Supplier Purchases &amp; Restocking</div>
+        <div class="card-subtitle">Create purchase orders, receive goods into stock, and record supplier payments</div>
+      </div>
+      <div class="btn-group">
+        <button id="btn-add-supplier" class="btn btn-outline">+ Add Supplier</button>
+        <button id="btn-new-purchase" class="btn btn-primary">+ Create Purchase Order</button>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="orders">Purchase Orders</button>
+      <button class="tab-btn" data-tab="suppliers">Suppliers (<span id="suppliers-count">0</span>)</button>
+    </div>
+
+    <div id="purchases-orders-panel">
+      <div class="toolbar">
+        <div class="form-group" style="flex:2; min-width:220px;">
+          <label class="form-label" for="po-search">Search Purchases</label>
+          <input id="po-search" class="form-control" type="text" placeholder="Search PO number, supplier name, or supplier invoice..." />
+        </div>
+        <div class="form-group" style="flex:1; min-width:160px;">
+          <label class="form-label" for="po-status-filter">Goods Status</label>
+          <select id="po-status-filter" class="form-select">
+            <option value="">All</option>
+            <option value="received">Received</option>
+            <option value="ordered">Ordered (Pending)</option>
+          </select>
+        </div>
+        <div class="form-group" style="flex:1; min-width:160px;">
+          <label class="form-label" for="po-pay-filter">Payment Status</label>
+          <select id="po-pay-filter" class="form-select">
+            <option value="">All</option>
+            <option value="paid">Paid</option>
+            <option value="partial">Partial</option>
+            <option value="unpaid">Unpaid</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>PO Number</th>
+              <th>Supplier</th>
+              <th>Supplier Inv</th>
+              <th>Date</th>
+              <th class="text-right">Total</th>
+              <th class="text-right">Paid</th>
+              <th class="text-right">Balance</th>
+              <th>Goods</th>
+              <th>Payment</th>
+              <th class="text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="purchases-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="purchases-suppliers-panel" style="display:none;">
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Supplier Name</th>
+              <th>Contact Person</th>
+              <th>Phone</th>
+              <th>GSTIN</th>
+              <th>Address</th>
+              <th class="text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody id="suppliers-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

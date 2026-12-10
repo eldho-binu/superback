@@ -1,0 +1,92 @@
+<div class="stack">
+  <div class="stats-grid" style="margin-bottom:0;">
+    <div class="stat-card stat-teal">
+      <div class="stat-label">Total Active Items</div>
+      <div id="inv-total" class="stat-value">0</div>
+    </div>
+    <div class="stat-card stat-green">
+      <div class="stat-label">In Stock</div>
+      <div id="inv-in-stock" class="stat-value">0</div>
+    </div>
+    <div class="stat-card stat-orange">
+      <div class="stat-label">Low Stock Alerts</div>
+      <div id="inv-low-stock" class="stat-value">0</div>
+    </div>
+    <div class="stat-card stat-red">
+      <div class="stat-label">Out of Stock</div>
+      <div id="inv-out-stock" class="stat-value">0</div>
+    </div>
+    <div class="stat-card stat-blue">
+      <div class="stat-label">Total Stock Value (Cost)</div>
+      <div id="inv-stock-value" class="stat-value">₹0.00</div>
+    </div>
+    <div class="stat-card" style="justify-content:center;">
+      <div class="stat-label">Manual Adjustment</div>
+      <button id="btn-adjust-stock" class="btn btn-primary" style="margin-top:6px;">Adjust Stock</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="stock">Current Stock Levels</button>
+      <button class="tab-btn" data-tab="movements">Stock Movement History</button>
+    </div>
+
+    <div id="inv-stock-panel">
+      <div class="toolbar">
+        <div class="form-group" style="flex:2; min-width:240px;">
+          <label class="form-label" for="inv-search">Search Inventory</label>
+          <input id="inv-search" class="form-control" type="text" placeholder="Search product name, code, or category..." />
+        </div>
+        <div class="form-group" style="flex:1; min-width:200px;">
+          <label class="form-label" for="inv-status-filter">Stock Status</label>
+          <select id="inv-status-filter" class="form-select">
+            <option value="">All Items</option>
+            <option value="alerts">Low &amp; Out of Stock Only</option>
+            <option value="low_stock">Low Stock</option>
+            <option value="out_of_stock">Out of Stock</option>
+            <option value="in_stock">In Stock</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Category</th>
+              <th class="text-right">Current Stock</th>
+              <th class="text-right">Min Level</th>
+              <th class="text-right">Purchase Price</th>
+              <th class="text-right">Selling Price</th>
+              <th>Status</th>
+              <th class="text-right">Quick Action</th>
+            </tr>
+          </thead>
+          <tbody id="inventory-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="inv-movements-panel" style="display:none;">
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Date &amp; Time</th>
+              <th>Product</th>
+              <th>Type</th>
+              <th class="text-right">Change</th>
+              <th class="text-right">Previous</th>
+              <th class="text-right">New Stock</th>
+              <th>Reference / Reason</th>
+              <th>By</th>
+            </tr>
+          </thead>
+          <tbody id="movements-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Supermarket Billing &amp; Inventory System</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/components.css" />
+  <link rel="stylesheet" href="/css/responsive.css" />
+</head>
+<body>
+  <!-- Login Screen -->
+  <div id="login-screen" class="login-screen" style="display:none;">
+    <div class="login-card">
+      <div class="login-brand">
+        <div class="brand-mark" style="width:52px; height:52px; font-size:24px;">A</div>
+        <div>
+          <h1 class="login-title">Supermarket Billing &amp; Inventory</h1>
+          <p class="login-subtitle">Sign in with your staff username and password</p>
+        </div>
+      </div>
+
+      <div id="login-error-box" class="alert-banner alert-warning" style="display:none; background:var(--error-bg); color:var(--error-text); border-color:#F4BDBD;"></div>
+
+      <form id="login-form" class="stack" style="gap:16px;">
+        <div class="form-group">
+          <label class="form-label" for="login-username">Username</label>
+          <input id="login-username" class="form-control" type="text" autocomplete="username" required placeholder="Enter your username (e.g., owner)" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="login-password">Password</label>
+          <div style="display:flex; gap:8px;">
+            <input id="login-password" class="form-control" style="flex:1;" type="password" autocomplete="current-password" required placeholder="Enter your password" />
+            <button id="login-toggle-pw" type="button" class="btn btn-outline">Show</button>
+          </div>
+        </div>
+        <button id="login-submit-btn" type="submit" class="btn btn-primary btn-lg" style="width:100%;">
+          Log In
+        </button>
+      </form>
+
+      <div class="login-demo-box">
+        <div class="fw-bold" style="margin-bottom:8px; font-size:14px; color:var(--text-secondary);">Default Staff Accounts (Demo / Setup)</div>
+        <div class="btn-group">
+          <button type="button" class="btn btn-outline btn-sm" onclick="App.fillDemoLogin('owner', 'owner123')">Owner (owner)</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="App.fillDemoLogin('cashier', 'cashier123')">Cashier (cashier)</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="App.fillDemoLogin('staff', 'staff123')">Staff (staff)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main App Shell -->
+  <div id="app-shell" class="app-shell" style="display:none;">
+    <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-mark">A</div>
+        <div>
+          <div id="sidebar-store-name" class="brand-title">Annapurna Fresh Mart</div>
+          <div class="brand-subtitle">Billing &amp; Inventory</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" id="sidebar-nav">
+        <button class="nav-item active" data-page="dashboard">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-item" data-page="products">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+          <span>Products</span>
+        </button>
+        <button class="nav-item" data-page="billing">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          <span>Billing / New Sale</span>
+        </button>
+        <button class="nav-item" data-page="customers">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>Customers</span>
+        </button>
+        <button class="nav-item" data-page="credit">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+          <span>Credit Management</span>
+        </button>
+        <button class="nav-item" data-page="purchases">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+          <span>Purchases</span>
+        </button>
+        <button class="nav-item" data-page="inventory">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <span>Inventory / Stock</span>
+        </button>
+        <button class="nav-item" data-page="reports">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          <span>Sales Reports</span>
+        </button>
+        <button class="nav-item" data-page="history">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span>Transaction History</span>
+        </button>
+        <button class="nav-item" data-page="settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Settings</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div>MongoDB Storage</div>
+        <div id="sidebar-date-label"></div>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="menu-toggle" class="menu-toggle" aria-label="Open menu">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <h1 id="page-title" class="page-heading">Dashboard</h1>
+          <span id="topbar-store-name" class="store-pill">Annapurna Fresh Mart</span>
+        </div>
+
+        <div class="topbar-right">
+          <button id="topbar-new-sale-btn" class="btn btn-primary btn-sm">
+            + New Sale
+          </button>
+          <div class="user-badge">
+            <div id="user-avatar" class="user-avatar">R</div>
+            <div>
+              <div id="user-display-name" class="user-info-name">Ramesh Kumar</div>
+              <div id="user-display-role" class="user-info-role">Owner</div>
+            </div>
+          </div>
+          <button id="topbar-change-pw-btn" class="btn btn-outline btn-sm" title="Change your login password">Password</button>
+          <button id="topbar-logout-btn" class="btn btn-secondary btn-sm">Logout</button>
+        </div>
+      </header>
+
+      <main id="page-container" class="page-content">
+        <div class="card"><div class="empty-state">Loading application...</div></div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Shared Modal -->
+  <div id="app-modal" class="modal-overlay" role="dialog" aria-modal="true">
+    <div id="modal-box" class="modal-box">
+      <div class="modal-header no-print">
+        <h2 id="modal-title" class="modal-title">Modal</h2>
+        <button id="modal-close-btn" class="modal-close" aria-label="Close">&times;</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+      <div id="modal-footer" class="modal-footer no-print"></div>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div id="confirm-modal" class="modal-overlay" role="dialog" aria-modal="true">
+    <div class="modal-box modal-sm">
+      <div class="modal-header">
+        <h2 id="confirm-title" class="modal-title">Please Confirm</h2>
+        <button id="confirm-close-btn" class="modal-close" aria-label="Close">&times;</button>
+      </div>
+      <div id="confirm-message" class="modal-body"></div>
+      <div class="modal-footer">
+        <button id="confirm-cancel-btn" class="btn btn-secondary">Cancel</button>
+        <button id="confirm-ok-btn" class="btn btn-primary">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <script src="/assets/chart.umd.min.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/app.js"></script>
+  <script src="/js/dashboard.js"></script>
+  <script src="/js/products.js"></script>
+  <script src="/js/billing.js"></script>
+  <script src="/js/customers.js"></script>
+  <script src="/js/credit.js"></script>
+  <script src="/js/purchases.js"></script>
+  <script src="/js/inventory.js"></script>
+  <script src="/js/reports.js"></script>
+  <script src="/js/history.js"></script>
+  <script src="/js/settings.js"></script>
+</body>
+</html>
