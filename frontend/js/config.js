@@ -6,5 +6,5 @@
  *   for example: "https://supermarket-backend.vercel.app" (no trailing slash).
  */
 window.APP_CONFIG = {
-  API_BASE_URL: "",
+  API_BASE_URL: "https://superback-backend.vercel.app",
 };
