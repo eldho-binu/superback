@@ -36,8 +36,9 @@ const API = {
   },
 
   async request(path, options = {}) {
+    const isCrossOrigin = Boolean(this.getBaseUrl());
     const config = {
-      credentials: "include",
+      credentials: isCrossOrigin ? "omit" : "same-origin",
       headers: {},
       ...options,
     };
@@ -84,9 +85,10 @@ const API = {
       headers["Authorization"] = `Bearer ${token}`;
     }
 
+    const isCrossOrigin = Boolean(this.getBaseUrl());
     const response = await fetch(this.buildUrl(path), {
       method: "GET",
-      credentials: "include",
+      credentials: isCrossOrigin ? "omit" : "same-origin",
       headers,
     });
 

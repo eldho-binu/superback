@@ -11,9 +11,12 @@ if str(BACKEND_DIR) not in sys.path:
 load_dotenv(BACKEND_DIR.parent / ".env")
 
 from app import create_app  # noqa: E402
+from app.db import ensure_db_ready  # noqa: E402
 
 try:
     app = create_app()
+    with app.app_context():
+        ensure_db_ready(seed_on_start=True)
 except PyMongoError as exc:
     print(f"ERROR: Could not connect to MongoDB ({exc}). Check MONGO_URI in .env.")
     sys.exit(1)

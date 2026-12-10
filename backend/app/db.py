@@ -5,25 +5,48 @@ COLLECTION_COUNTERS = "counters"
 
 
 def init_db(app, mongo_db=None):
-    """Initialize MongoDB database handle and ensure collection indexes exist."""
+    """Store MongoDB configuration or injected test database on the Flask app."""
     if mongo_db is not None:
         app.extensions["mongo_client"] = None
         app.extensions["mongo_db"] = mongo_db
+        app.extensions["mongo_initialized"] = True
+        ensure_indexes(mongo_db)
     else:
-        uri = app.config["MONGO_URI"]
-        db_name = app.config.get("MONGO_DB_NAME", "supermarket_db")
-        client = MongoClient(uri, serverSelectionTimeoutMS=5000)
-        client.admin.command("ping")
-        app.extensions["mongo_client"] = client
-        # If URI contains an explicit default database name and MONGO_DB_NAME wasn't overridden
-        app.extensions["mongo_db"] = client[db_name]
+        app.extensions["mongo_client"] = None
+        app.extensions["mongo_db"] = None
+        app.extensions["mongo_initialized"] = False
 
-    ensure_indexes(app.extensions["mongo_db"])
+
+def ensure_db_ready(seed_on_start: bool = True):
+    """Lazily connect to MongoDB, create indexes, and seed initial data once."""
+    if current_app.extensions.get("mongo_initialized") and current_app.extensions.get("mongo_db") is not None:
+        return current_app.extensions["mongo_db"]
+
+    uri = current_app.config["MONGO_URI"]
+    db_name = current_app.config.get("MONGO_DB_NAME", "supermarket_db")
+    client = MongoClient(uri, serverSelectionTimeoutMS=5000)
+    client.admin.command("ping")
+    db = client[db_name]
+
+    ensure_indexes(db)
+    current_app.extensions["mongo_client"] = client
+    current_app.extensions["mongo_db"] = db
+    current_app.extensions["mongo_initialized"] = True
+
+    if seed_on_start:
+        from app.utils.seed import seed_sample_data
+
+        seed_sample_data(force=False, db=db)
+
+    return db
 
 
 def get_db():
-    """Return active MongoDB database instance from Flask app extensions."""
-    return current_app.extensions["mongo_db"]
+    """Return active MongoDB database instance, connecting lazily if needed."""
+    db = current_app.extensions.get("mongo_db")
+    if db is not None:
+        return db
+    return ensure_db_ready(seed_on_start=current_app.config.get("SEED_ON_START", True))
 
 
 def ensure_indexes(db):

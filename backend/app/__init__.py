@@ -1,8 +1,9 @@
 from pathlib import Path
-from flask import Flask, jsonify, send_from_directory
+from flask import Flask, jsonify, request, send_from_directory
 from flask_cors import CORS
+from pymongo.errors import PyMongoError
 from config import Config
-from app.db import init_db
+from app.db import ensure_db_ready, init_db
 from app.routes import register_blueprints
 
 
@@ -17,6 +18,7 @@ def create_app(test_config=None, seed_on_start=True, mongo_db=None):
         app = Flask(__name__)
 
     app.config.from_object(Config)
+    app.config["SEED_ON_START"] = seed_on_start
     if test_config:
         app.config.update(test_config)
 
@@ -41,15 +43,45 @@ def create_app(test_config=None, seed_on_start=True, mongo_db=None):
     init_db(app, mongo_db=mongo_db)
     register_blueprints(app)
 
+    @app.before_request
+    def _ensure_mongo_for_api():
+        if request.method == "OPTIONS":
+            return None
+        if not request.path.startswith("/api/") or request.path == "/api/health":
+            return None
+        try:
+            ensure_db_ready(seed_on_start=seed_on_start)
+        except PyMongoError as exc:
+            return jsonify(
+                {
+                    "error": f"Database connection failed. Check MONGO_URI in server environment variables. ({exc})"
+                }
+            ), 503
+        except Exception as exc:
+            return jsonify({"error": f"Server initialization error: {exc}"}), 500
+        return None
+
     @app.get("/api/health")
     def health_check():
-        return jsonify(
-            {
-                "status": "ok",
-                "database": "mongodb",
-                "service": "Supermarket Billing & Inventory API",
-            }
-        )
+        try:
+            ensure_db_ready(seed_on_start=seed_on_start)
+            return jsonify(
+                {
+                    "status": "ok",
+                    "database": "mongodb",
+                    "db_connected": True,
+                    "service": "Supermarket Billing & Inventory API",
+                }
+            )
+        except Exception as exc:
+            return jsonify(
+                {
+                    "status": "error",
+                    "database": "mongodb",
+                    "db_connected": False,
+                    "error": str(exc),
+                }
+            ), 503
 
     @app.get("/")
     def serve_index():
@@ -68,7 +100,7 @@ def create_app(test_config=None, seed_on_start=True, mongo_db=None):
     def handle_404(err):
         return jsonify({"error": "Resource not found."}), 404
 
-    if seed_on_start:
+    if mongo_db is not None and seed_on_start:
         with app.app_context():
             from app.utils.seed import seed_sample_data
 
