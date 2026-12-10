@@ -1,6 +1,6 @@
 from pathlib import Path
 from urllib.parse import urlparse
-from flask import Flask, jsonify, request, send_from_directory
+from flask import Flask, jsonify, make_response, request, send_from_directory
 from flask_cors import CORS
 from pymongo.errors import PyMongoError
 from config import Config
@@ -24,44 +24,48 @@ def create_app(test_config=None, seed_on_start=True, mongo_db=None):
         app.config.update(test_config)
 
     def _normalize_origin(val: str) -> str:
-        val = val.strip().rstrip("/")
+        val = val.strip().strip('"').strip("'").rstrip("/")
         if "://" in val:
             parsed = urlparse(val)
             if parsed.scheme and parsed.netloc:
                 return f"{parsed.scheme}://{parsed.netloc}"
         return val
 
+    def _is_origin_allowed(origin: str, configured: list[str]) -> bool:
+        if "*" in configured:
+            return True
+        if not origin:
+            return False
+        if origin in configured:
+            return True
+        parsed = urlparse(origin)
+        host = (parsed.hostname or "").lower()
+        if parsed.scheme == "https" and host.endswith(".vercel.app"):
+            return True
+        if host in ("localhost", "127.0.0.1"):
+            return True
+        return False
+
     cors_raw = str(app.config.get("CORS_ORIGINS", "*")).strip() or "*"
     origins_list = [_normalize_origin(o) for o in cors_raw.split(",") if o.strip()]
-    if "*" in origins_list:
-        CORS(
-            app,
-            resources={r"/*": {"origins": "*"}},
-            allow_headers=["Content-Type", "Authorization"],
-            methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-        )
-    else:
-        CORS(
-            app,
-            resources={r"/*": {"origins": origins_list}},
-            supports_credentials=True,
-            allow_headers=["Content-Type", "Authorization"],
-            methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-        )
+    CORS(
+        app,
+        resources={r"/*": {"origins": "*"}},
+        allow_headers=["Content-Type", "Authorization"],
+        methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    )
 
     @app.after_request
     def _ensure_cors_headers(response):
         origin = _normalize_origin(request.headers.get("Origin") or "")
-        if "*" in origins_list:
-            response.headers.setdefault("Access-Control-Allow-Origin", "*")
-            response.headers.setdefault("Access-Control-Allow-Headers", "Content-Type, Authorization")
-            response.headers.setdefault("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
-        elif origin and origin in origins_list:
-            response.headers["Access-Control-Allow-Origin"] = origin
-            response.headers["Access-Control-Allow-Credentials"] = "true"
+        if _is_origin_allowed(origin, origins_list):
+            response.headers["Access-Control-Allow-Origin"] = origin if origin and "*" not in origins_list else "*"
             response.headers["Access-Control-Allow-Headers"] = "Content-Type, Authorization"
             response.headers["Access-Control-Allow-Methods"] = "GET, POST, PUT, DELETE, OPTIONS"
-            response.headers["Vary"] = "Origin"
+            response.headers["Access-Control-Max-Age"] = "86400"
+            if origin and "*" not in origins_list:
+                response.headers["Access-Control-Allow-Credentials"] = "true"
+                response.headers["Vary"] = "Origin"
         return response
 
     init_db(app, mongo_db=mongo_db)
@@ -70,7 +74,7 @@ def create_app(test_config=None, seed_on_start=True, mongo_db=None):
     @app.before_request
     def _ensure_mongo_for_api():
         if request.method == "OPTIONS":
-            return None
+            return make_response("", 204)
         if not request.path.startswith("/api/") or request.path == "/api/health":
             return None
         try:

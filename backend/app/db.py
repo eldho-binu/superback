@@ -23,8 +23,8 @@ def ensure_db_ready(seed_on_start: bool = True):
     if current_app.extensions.get("mongo_initialized") and current_app.extensions.get("mongo_db") is not None:
         return current_app.extensions["mongo_db"]
 
-    uri = current_app.config["MONGO_URI"]
-    db_name = current_app.config.get("MONGO_DB_NAME", "supermarket_db")
+    uri = str(current_app.config["MONGO_URI"]).strip().strip('"').strip("'")
+    db_name = str(current_app.config.get("MONGO_DB_NAME", "supermarket_db")).strip().strip('"').strip("'")
     client_kwargs = {"serverSelectionTimeoutMS": 5000}
     if uri.startswith("mongodb+srv://") or "tls=true" in uri.lower() or "ssl=true" in uri.lower():
         client_kwargs["tlsCAFile"] = certifi.where()
