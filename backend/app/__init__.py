@@ -1,4 +1,5 @@
 from pathlib import Path
+from urllib.parse import urlparse
 from flask import Flask, jsonify, request, send_from_directory
 from flask_cors import CORS
 from pymongo.errors import PyMongoError
@@ -22,8 +23,17 @@ def create_app(test_config=None, seed_on_start=True, mongo_db=None):
     if test_config:
         app.config.update(test_config)
 
+    def _normalize_origin(val: str) -> str:
+        val = val.strip().rstrip("/")
+        if "://" in val:
+            parsed = urlparse(val)
+            if parsed.scheme and parsed.netloc:
+                return f"{parsed.scheme}://{parsed.netloc}"
+        return val
+
     cors_raw = str(app.config.get("CORS_ORIGINS", "*")).strip() or "*"
-    if cors_raw == "*":
+    origins_list = [_normalize_origin(o) for o in cors_raw.split(",") if o.strip()]
+    if "*" in origins_list:
         CORS(
             app,
             resources={r"/*": {"origins": "*"}},
@@ -31,7 +41,6 @@ def create_app(test_config=None, seed_on_start=True, mongo_db=None):
             methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
         )
     else:
-        origins_list = [o.strip().rstrip("/") for o in cors_raw.split(",") if o.strip()]
         CORS(
             app,
             resources={r"/*": {"origins": origins_list}},
@@ -42,19 +51,17 @@ def create_app(test_config=None, seed_on_start=True, mongo_db=None):
 
     @app.after_request
     def _ensure_cors_headers(response):
-        origin = (request.headers.get("Origin") or "").rstrip("/")
-        if cors_raw == "*":
+        origin = _normalize_origin(request.headers.get("Origin") or "")
+        if "*" in origins_list:
             response.headers.setdefault("Access-Control-Allow-Origin", "*")
             response.headers.setdefault("Access-Control-Allow-Headers", "Content-Type, Authorization")
             response.headers.setdefault("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
-        elif origin:
-            allowed = [o.strip().rstrip("/") for o in cors_raw.split(",") if o.strip()]
-            if origin in allowed:
-                response.headers["Access-Control-Allow-Origin"] = origin
-                response.headers["Access-Control-Allow-Credentials"] = "true"
-                response.headers["Access-Control-Allow-Headers"] = "Content-Type, Authorization"
-                response.headers["Access-Control-Allow-Methods"] = "GET, POST, PUT, DELETE, OPTIONS"
-                response.headers["Vary"] = "Origin"
+        elif origin and origin in origins_list:
+            response.headers["Access-Control-Allow-Origin"] = origin
+            response.headers["Access-Control-Allow-Credentials"] = "true"
+            response.headers["Access-Control-Allow-Headers"] = "Content-Type, Authorization"
+            response.headers["Access-Control-Allow-Methods"] = "GET, POST, PUT, DELETE, OPTIONS"
+            response.headers["Vary"] = "Origin"
         return response
 
     init_db(app, mongo_db=mongo_db)

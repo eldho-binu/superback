@@ -1,3 +1,4 @@
+import certifi
 from flask import current_app
 from pymongo import ASCENDING, DESCENDING, MongoClient, ReturnDocument
 
@@ -24,7 +25,10 @@ def ensure_db_ready(seed_on_start: bool = True):
 
     uri = current_app.config["MONGO_URI"]
     db_name = current_app.config.get("MONGO_DB_NAME", "supermarket_db")
-    client = MongoClient(uri, serverSelectionTimeoutMS=5000)
+    client_kwargs = {"serverSelectionTimeoutMS": 5000}
+    if uri.startswith("mongodb+srv://") or "tls=true" in uri.lower() or "ssl=true" in uri.lower():
+        client_kwargs["tlsCAFile"] = certifi.where()
+    client = MongoClient(uri, **client_kwargs)
     client.admin.command("ping")
     db = client[db_name]
 
