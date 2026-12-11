@@ -46,6 +46,7 @@ html, body {
   color: var(--text-primary);
   background-color: var(--bg-page);
   -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
 }
 
 h1, h2, h3, h4, p {
@@ -264,6 +265,7 @@ button, input, select, textarea {
 .page-content {
   padding: 26px 28px 40px;
   flex: 1;
+  min-width: 0;
 }
 
 .sidebar-backdrop {

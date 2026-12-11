@@ -240,7 +240,7 @@ App.pages.billing = {
             <td>
               <div style="display:flex; align-items:center; gap:6px;">
                 <button type="button" class="btn btn-secondary btn-sm" style="min-width:34px; padding:4px 8px;" onclick="App.pages.billing.updateQty(${item.product_id}, ${Math.max(0, item.quantity - 1)})">-</button>
-                <input type="number" class="form-control" style="min-height:38px; padding:4px 8px; text-align:center;" min="0.001" step="any" value="${item.quantity}" onchange="App.pages.billing.updateQty(${item.product_id}, this.value)" />
+                <input type="number" class="form-control" style="min-height:38px; min-width:58px; padding:4px 8px; text-align:center;" min="0.001" step="any" value="${item.quantity}" onchange="App.pages.billing.updateQty(${item.product_id}, this.value)" />
                 <button type="button" class="btn btn-secondary btn-sm" style="min-width:34px; padding:4px 8px;" onclick="App.pages.billing.updateQty(${item.product_id}, ${item.quantity + 1})">+</button>
               </div>
             </td>
